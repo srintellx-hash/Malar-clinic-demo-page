@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malar Homoeo Clinic — WhatsApp appointment desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#123B2C;
+    --paper:#FBF7EF;
+    --leaf:#E4EDE2;
+    --amber:#A9701A;
+    --rule:#CBD8C8;
+    --muted:#5C6F60;
+    --wa-in:#FFFFFF;
+    --wa-out:#DCF8C6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:40px 24px 72px}
+
+  header{border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:34px}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--amber);margin:0 0 10px
+  }
+  h1{
+    font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:clamp(30px,4.4vw,46px);
+    line-height:1.12;margin:0 0 12px;letter-spacing:-.01em
+  }
+  h1 em{font-style:italic;color:var(--amber)}
+  .lede{margin:0;max-width:56ch;color:var(--muted)}
+
+  .stage{display:grid;grid-template-columns:352px 1fr;gap:40px;align-items:start}
+  @media (max-width:840px){.stage{grid-template-columns:1fr;gap:28px}}
+
+  /* phone */
+  .phone{
+    background:#0F1A14;border-radius:34px;padding:11px;
+    box-shadow:0 18px 40px rgba(18,59,44,.16)
+  }
+  .screen{background:#EDE6DC;border-radius:25px;overflow:hidden}
+  .bar{
+    background:var(--ink);color:#fff;padding:13px 15px;display:flex;align-items:center;gap:11px
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:50%;background:var(--leaf);color:var(--ink);
+    display:grid;place-items:center;font-family:"Fraunces",serif;font-size:15px
+  }
+  .bar b{font-weight:500;font-size:14px;display:block}
+  .bar span{font-size:11px;opacity:.72}
+  #thread{
+    padding:16px 12px;min-height:428px;max-height:428px;overflow-y:auto;
+    display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth
+  }
+  .row{display:flex}
+  .row.me{justify-content:flex-end}
+  .bub{
+    max-width:80%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.5;
+    white-space:pre-line;background:var(--wa-in);border-top-left-radius:3px;
+    box-shadow:0 1px 1px rgba(18,59,44,.10);animation:pop .34s ease-out
+  }
+  .row.me .bub{background:var(--wa-out);border-top-left-radius:12px;border-top-right-radius:3px}
+  .time{display:block;font-size:10px;color:#7A8B7D;text-align:right;margin-top:3px}
+  @keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .typing{display:flex;gap:4px;padding:11px 13px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9FB0A2;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .input{
+    background:#E3DCD1;padding:10px 14px;font-size:12.5px;color:#8A9A8C;
+    border-top:1px solid #D5CDC1
+  }
+
+  /* commentary rail */
+  .rail{padding-top:6px}
+  .note{
+    border-left:2px solid var(--rule);padding:0 0 22px 20px;margin:0;opacity:.26;
+    transition:opacity .45s
+  }
+  .note:last-child{padding-bottom:0}
+  .note.on{opacity:1;border-left-color:var(--amber)}
+  .note .k{
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px
+  }
+  .note h3{font-family:"Fraunces",serif;font-weight:400;font-size:19px;margin:0 0 4px}
+  .note p{margin:0;font-size:14.5px;color:var(--muted)}
+
+  /* reveal panels */
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
+  .reveal.on{opacity:1;transform:none}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px}
+  @media (max-width:840px){.panels{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+  .card h4{
+    font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--amber);margin:0 0 14px
+  }
+  .cal-day{
+    font-family:"Fraunces",serif;font-size:15px;border-bottom:1px solid var(--rule);
+    padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between
+  }
+  .cal-day span{font-family:"IBM Plex Sans";font-size:12.5px;color:var(--muted)}
+  .slot{
+    display:flex;gap:10px;align-items:baseline;padding:9px 11px;border-radius:9px;
+    font-size:14px;background:var(--leaf)
+  }
+  .slot b{font-weight:500;min-width:52px}
+  .slot.empty{background:transparent;color:#9FB0A2;font-size:13px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none;margin-top:6px}
+  .push{
+    background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;font-size:13.5px;
+    line-height:1.55
+  }
+  .push b{display:block;font-weight:500;margin-bottom:3px;font-size:12px;opacity:.7}
+  .after{margin-top:14px;font-size:13.5px;color:var(--muted)}
+
+  .close{
+    margin-top:40px;border-top:1px solid var(--rule);padding-top:26px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:26px
+  }
+  @media (max-width:840px){.close{grid-template-columns:1fr;gap:18px}}
+  .close div p{margin:0;font-size:14.5px;color:var(--muted)}
+  .close div b{
+    font-family:"Fraunces",serif;font-weight:400;font-size:26px;display:block;margin-bottom:2px
+  }
+
+  .replay{
+    margin-top:30px;font:inherit;font-size:14px;background:var(--ink);color:#fff;border:0;
+    padding:11px 22px;border-radius:999px;cursor:pointer
+  }
+  .replay:hover{background:#0C2A1F}
+  .replay:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  footer{margin-top:44px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#8A9A8C}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .note,.reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Malar Homoeo Clinic · appointment desk</p>
+  <h1>Patients book themselves in.<br>Your calendar fills in <em>on its own</em>.</h1>
+  <p class="lede">A WhatsApp number that answers every patient instantly — day or night — offers only the times you are actually free, and writes the confirmed appointment straight into your calendar. Watch a real booking below.</p>
+</header>
+
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="bar">
+        <div class="avatar">M</div>
+        <div><b>Malar Homoeo Clinic</b><span>Appointments · online</span></div>
+      </div>
+      <div id="thread"></div>
+      <div class="input">Type a message</div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="note" data-note="0">
+      <span class="k">Step one</span>
+      <h3>Answers on the first ring</h3>
+      <p>A patient messages any time — 6 in the morning, 11 at night — and gets a reply in seconds. Nobody at the desk needs to pick up.</p>
+    </div>
+    <div class="note" data-note="1">
+      <span class="k">Step two</span>
+      <h3>Both doctors, one number</h3>
+      <p>The patient chooses between Dr Vijayalakshmi and Dr Kalaivanan. Each of you keeps a separate calendar, so the sessions never mix.</p>
+    </div>
+    <div class="note" data-note="2">
+      <span class="k">Step three</span>
+      <h3>Only your real free times</h3>
+      <p>It reads your calendar before it speaks. It cannot offer a slot you have already given away, and it never offers Sunday.</p>
+    </div>
+    <div class="note" data-note="3">
+      <span class="k">Step four</span>
+      <h3>Fees stay with you</h3>
+      <p>When patients ask the price, it says the doctor decides at the visit and that medicines are included. It never quotes a figure.</p>
+    </div>
+    <div class="note" data-note="4">
+      <span class="k">Step five</span>
+      <h3>Booked, and written down</h3>
+      <p>The patient gets a written confirmation. The appointment appears in your calendar the same moment — no register, no callback, no double booking.</p>
+    </div>
+  </div>
+</div>
+
+<div class="panels">
+  <div class="card reveal" id="calCard">
+    <h4>Your calendar · appears instantly</h4>
+    <div class="cal-day">Tuesday 28 July <span>Evening session</span></div>
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <div class="slot empty">7:00 – 8:50 PM &nbsp;·&nbsp; open</div>
+      <div class="slot"><span class="dot"></span><b>9:00 PM</b> Rajesh R — WhatsApp booking</div>
+      <div class="slot empty">9:10 – 10:00 PM &nbsp;·&nbsp; open</div>
+    </div>
+    <p class="after">You check your day exactly the way you do now. Nothing new to learn.</p>
+  </div>
+
+  <div class="card reveal" id="remCard">
+    <h4>Later that week · sent for you</h4>
+    <div class="push">
+      <b>Tuesday, 7:00 PM</b>
+      Hello Rajesh, a reminder of your appointment with Dr Kalaivanan today at 9:00 PM at Malar Homoeo Clinic.
+    </div>
+    <div class="push" style="margin-top:10px;background:#1C4A38">
+      <b>Following week, 10:00 AM</b>
+      Hello Rajesh, your medicine pick-up is due today. Reply here to book a convenient time.
+    </div>
+    <p class="after">Reminders cut down empty chairs. Pick-up nudges bring patients back for their course.</p>
+  </div>
+</div>
+
+<div class="close reveal" id="closeCard">
+  <div><b>24 hours</b><p>The desk is answered even when the clinic is shut.</p></div>
+  <div><b>Zero calls</b><p>No one is interrupted mid-consultation to fix a time.</p></div>
+  <div><b>One number</b><p>Put it on the board, the slip, and your Google listing.</p></div>
+</div>
+
+<button class="replay" id="replay">Play the booking again</button>
+<footer>Built for Malar Homoeo Clinic · SrintellX</footer>
+</div>
+
+<script>
+const script = [
+  {me:1, t:'Hi',                                                                          time:'10:17 PM'},
+  {me:0, t:"Hello! Welcome to Malar Homoeo Clinic. Could you tell me your full name, and which doctor you'd like to consult — Dr Vijayalakshmi or Dr Kalaivanan?", time:'10:17 PM', note:0},
+  {me:1, t:'Dr Kalaivanan',                                                               time:'10:18 PM'},
+  {me:0, t:'You’d like to consult Dr Kalaivanan. What date would you like to come in? Please note the clinic is closed on Sundays.', time:'10:18 PM', note:1},
+  {me:1, t:'Tuesday. What time is the doctor available?',                                 time:'10:18 PM'},
+  {me:0, t:'Dr Kalaivanan is available on Tuesday at 7:00 PM, 7:10 PM, 7:20 PM, 7:30 PM, 7:40 PM or 7:50 PM. Which time suits you?', time:'10:18 PM', note:2},
+  {me:1, t:'Is it possible to meet the doctor at 9 PM?',                                   time:'10:19 PM'},
+  {me:0, t:'Yes, 9:00 PM on Tuesday is free. Shall I book it? Please also share your full name.', time:'10:19 PM'},
+  {me:1, t:'Yes. How much does he charge?',                                                time:'10:19 PM'},
+  {me:0, t:'The consultation fee is decided by the doctor at your visit and includes your medicines. Shall I go ahead with 9:00 PM on Tuesday?', time:'10:19 PM', note:3},
+  {me:1, t:'Yes please book. Name — Rajesh R',                                             time:'10:20 PM'},
+  {me:0, t:'✅ Appointment confirmed\n\n👤 Rajesh R\n👨‍⚕️ Dr Kalaivanan\n📅 Tuesday, 28 July\n🕐 9:00 PM\n\nMalar Homoeo Clinic — see you then. You’ll get a reminder before your slot.', time:'10:20 PM', note:4}
+];
+
+const thread = document.getElementById('thread');
+const notes  = [...document.querySelectorAll('.note')];
+let timers = [];
+
+function clearAll(){
+  timers.forEach(clearTimeout); timers = [];
+  thread.innerHTML = '';
+  notes.forEach(n => n.classList.remove('on'));
+  ['calCard','remCard','closeCard'].forEach(id =>
+    document.getElementById(id).classList.remove('on'));
+}
+
+function bubble(m){
+  const row = document.createElement('div');
+  row.className = 'row' + (m.me ? ' me' : '');
+  const b = document.createElement('div');
+  b.className = 'bub';
+  b.textContent = m.t;
+  const s = document.createElement('span');
+  s.className = 'time'; s.textContent = m.time;
+  b.appendChild(s); row.appendChild(b); thread.appendChild(row);
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function typing(){
+  const row = document.createElement('div');
+  row.className = 'row'; row.id = 'typing';
+  row.innerHTML = '<div class="bub typing"><i></i><i></i><i></i></div>';
+  thread.appendChild(row);
+  thread.scrollTop = thread.scrollHeight;
+}
+function untype(){ const t = document.getElementById('typing'); if (t) t.remove(); }
+
+function play(){
+  clearAll();
+  let clock = 500;
+  script.forEach(m => {
+    if (m.me){
+      timers.push(setTimeout(() => bubble(m), clock));
+      clock += 900;
+    } else {
+      timers.push(setTimeout(typing, clock));
+      clock += 850;
+      timers.push(setTimeout(() => {
+        untype(); bubble(m);
+        if (m.note !== undefined){
+          notes.forEach(n => n.classList.remove('on'));
+          notes[m.note].classList.add('on');
+        }
+      }, clock));
+      clock += 1450;
+    }
+  });
+  timers.push(setTimeout(() => document.getElementById('calCard').classList.add('on'), clock + 200));
+  timers.push(setTimeout(() => document.getElementById('remCard').classList.add('on'), clock + 900));
+  timers.push(setTimeout(() => document.getElementById('closeCard').classList.add('on'), clock + 1600));
+}
+
+document.getElementById('replay').addEventListener('click', play);
+play();
+</script>
+</body>
+</html>
